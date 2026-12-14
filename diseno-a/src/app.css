@@ -1,0 +1,17 @@
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+
+.panel { display: flex; flex-direction: column; overflow: hidden; }
+.panel .card-body { flex: 1; }
+
+.panel-head {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 16px 22px;
+  color: #fff; font-family: 'Lexend', 'Inter', sans-serif; font-weight: 700; font-size: 16px;
+}
+.panel-head b { font-size: 24px; line-height: 1; }
+.panel-head.request { background: var(--purple); }
+.panel-head.response-head { background: var(--magenta); }
+
+@media (max-width: 1080px) {
+  .panels { grid-template-columns: 1fr; }
+}

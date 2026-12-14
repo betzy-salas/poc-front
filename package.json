@@ -1,0 +1,11 @@
+{
+  "name": "poc-front",
+  "private": true,
+  "workspaces": ["diseno-a", "diseno-b"],
+  "scripts": {
+    "dev:a": "npm run dev -w diseno-a",
+    "dev:b": "npm run dev -w diseno-b",
+    "dev": "npm run dev:a & npm run dev:b & wait",
+    "build": "npm run build -w diseno-a && npm run build -w diseno-b"
+  }
+}
