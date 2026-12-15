@@ -42,15 +42,34 @@ export async function sendRequest(req: RequestState, flowName: string): Promise<
     return { kind: 'error', message: 'Hay un header con nombre o valor inválido.' }
   }
 
+  const target = req.url.trim()
+  if (!/^https?:\/\//i.test(target)) {
+    return { kind: 'error', message: 'La URL debe empezar con http:// o https://' }
+  }
+
+  // En desarrollo la llamada pasa por el proxy de Vite (ver dev-proxy.ts) para evitar CORS.
+  const viaProxy = import.meta.env.DEV
+  if (viaProxy) headers.set('x-poc-proxy', '1')
+  const endpoint = viaProxy ? `/__proxy?url=${encodeURIComponent(target)}` : target
+
   const hasBody = !['GET', 'HEAD'].includes(req.method) && req.body.trim() !== ''
   const started = performance.now()
   try {
-    const res = await fetch(req.url.trim(), {
+    const res = await fetch(endpoint, {
       method: req.method,
       headers,
       body: hasBody ? req.body : undefined,
     })
     const text = await res.text()
+    if (res.headers.has('x-proxy-error')) {
+      let message = text
+      try {
+        message = JSON.parse(text).error
+      } catch {
+        /* se muestra el texto tal cual */
+      }
+      return { kind: 'error', message }
+    }
     return {
       kind: 'ok',
       status: res.status,

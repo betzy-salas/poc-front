@@ -89,8 +89,23 @@ Un cambio en `shared/` se refleja en los dos diseños.
 
 - Mientras la URL tenga marcadores como `[HOST]`, se devuelve una respuesta simulada,
   marcada con la etiqueta «Datos de ejemplo».
-- Con una URL real, la petición se hace desde el navegador con el método, headers y body
-  indicados. El servicio debe permitir CORS desde `http://localhost:5180` y
-  `http://localhost:5181`; de lo contrario el navegador bloqueará la llamada.
+- Con una URL real, la petición se envía con el método, headers y body indicados.
 - Cada flujo del menú conserva su propia petición y su última respuesta mientras la página
   esté abierta (no se guarda al recargar).
+
+
+## Proxy para evitar CORS
+
+Con `npm run dev`, las peticiones no salen directo del navegador al servicio: pasan por un
+proxy incluido en el servidor de Vite (`dev-proxy.ts`), que las reenvía desde Node. Así el
+servicio no necesita tener CORS habilitado, y en el campo URL se escribe la dirección real
+del servicio, sin cambios.
+
+A tener en cuenta:
+
+- El servicio debe ser alcanzable desde la máquina donde corre `npm run dev` (red, VPN).
+- Si el proxy no logra conectar, el panel de respuesta muestra el motivo
+  (por ejemplo `ECONNREFUSED` si el servicio está caído).
+- El proxy solo existe en desarrollo. Si se publica el resultado de `npm run build` en un
+  servidor estático, las llamadas vuelven a salir directo del navegador y el servicio sí
+  necesitará CORS.
