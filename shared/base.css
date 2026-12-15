@@ -4,6 +4,9 @@
   --navy-active: #4a3f96;
   --purple: #6344c2;
   --magenta: #9b3b68;
+  --response: #2468b4;
+  --response-ok: #1f7a54;
+  --response-error: var(--magenta);
   --bg: #f3f4f9;
   --ink: #1c1a3a;
   --ink-soft: #4a4770;
@@ -104,6 +107,8 @@ select { font-weight: 700; }
 }
 textarea.code { height: 224px; resize: vertical; }
 pre.code { min-height: 224px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.code.tone-ok { background: #e9f6ef; border-color: #a5d6bd; }
+pre.code.tone-error { background: #fdecef; border-color: #e7a6b0; }
 
 /* ---------- Respuesta ---------- */
 .response { display: flex; flex-direction: column; height: 100%; }
@@ -122,7 +127,7 @@ pre.code { min-height: 224px; overflow: auto; white-space: pre-wrap; overflow-wr
   font-size: 13px; color: var(--ink-soft);
 }
 .empty strong { font-size: 14px; color: var(--ink); }
-.empty.error { border-color: #e7a6b0; background: #fff8f9; }
+.empty.error { border-color: #e7a6b0; background: #fdecef; }
 
 @media (max-width: 720px) {
   .sidebar { width: 100%; }

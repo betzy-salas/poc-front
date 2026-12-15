@@ -10,7 +10,9 @@
 }
 .panel-head b { font-size: 24px; line-height: 1; }
 .panel-head.request { background: var(--purple); }
-.panel-head.response-head { background: var(--magenta); }
+.panel-head.response-head { background: var(--response); transition: background .2s; }
+.panel-head.response-head.tone-ok { background: var(--response-ok); }
+.panel-head.response-head.tone-error { background: var(--response-error); }
 
 @media (max-width: 1080px) {
   .panels { grid-template-columns: 1fr; }

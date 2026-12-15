@@ -1,11 +1,12 @@
 import { RequestForm } from '@shared/RequestForm'
-import { ResponseView } from '@shared/ResponseView'
+import { ResponseView, responseTone } from '@shared/ResponseView'
 import { Shell } from '@shared/Shell'
 import { useFlows } from '@shared/useFlows'
 
 /** Diseño A: petición y respuesta lado a lado. */
 export default function App() {
   const { flow, state, activeId, setActiveId, setRequest, send } = useFlows()
+  const tone = responseTone(state.response, state.sending)
 
   return (
     <Shell
@@ -25,7 +26,7 @@ export default function App() {
         </section>
 
         <section className="card panel" aria-live="polite">
-          <header className="panel-head response-head">
+          <header className={`panel-head response-head tone-${tone}`}>
             <b>2</b> Respuesta
           </header>
           <div className="card-body">

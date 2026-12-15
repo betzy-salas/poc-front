@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { RequestForm } from '@shared/RequestForm'
-import { ResponseView } from '@shared/ResponseView'
+import { ResponseView, responseTone } from '@shared/ResponseView'
 import { Shell } from '@shared/Shell'
 import { useFlows } from '@shared/useFlows'
 
@@ -10,6 +10,7 @@ type Step = 'request' | 'response'
 export default function App() {
   const { flow, state, activeId, setActiveId, setRequest, send } = useFlows()
   const [step, setStep] = useState<Step>('request')
+  const tone = responseTone(state.response, state.sending)
 
   const selectFlow = (id: string) => {
     setActiveId(id)
@@ -41,7 +42,7 @@ export default function App() {
         <button
           role="tab"
           aria-selected={step === 'response'}
-          className={`step response-step${step === 'response' ? ' current' : ''}`}
+          className={`step response-step tone-${tone}${step === 'response' ? ' current' : ''}`}
           onClick={() => setStep('response')}
         >
           <b>2</b> Respuesta

@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react'
 import type { ResponseState } from './types'
 
+export type ResponseTone = 'idle' | 'ok' | 'error'
+
+/** Tono visual de la respuesta: verde para 2xx, rojo para 4xx/5xx o fallo de conexión. */
+export function responseTone(response: ResponseState | null, sending: boolean): ResponseTone {
+  if (sending || !response) return 'idle'
+  if (response.kind === 'error' || response.status >= 400) return 'error'
+  return response.status >= 200 && response.status < 300 ? 'ok' : 'idle'
+}
+
 const formatSize = (bytes: number) =>
   bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`
 
@@ -50,11 +59,11 @@ export function ResponseView({ response, sending, footer }: Props) {
     )
   }
 
-  const ok = response.status >= 200 && response.status < 400
+  const tone = responseTone(response, false)
   return (
     <div className="response">
       <div className="meta">
-        <span className={`badge ${ok ? 'good' : 'bad'}`}>
+        <span className={`badge ${tone === 'error' ? 'bad' : 'good'}`}>
           {response.status} {response.statusText}
         </span>
         <span>
@@ -66,7 +75,7 @@ export function ResponseView({ response, sending, footer }: Props) {
         {response.sample && <span className="badge sample">Datos de ejemplo</span>}
       </div>
       <h3>Body</h3>
-      <pre className="mono code">{response.body || '(sin contenido)'}</pre>
+      <pre className={`mono code tone-${tone}`}>{response.body || '(sin contenido)'}</pre>
       {footer}
     </div>
   )

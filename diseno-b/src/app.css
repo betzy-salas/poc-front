@@ -16,8 +16,11 @@
 .step.current b { background: #fff; }
 .step.request.current { background: var(--purple); }
 .step.request.current b { color: var(--purple); }
-.step.response-step.current { background: var(--magenta); }
-.step.response-step.current b { color: var(--magenta); }
+.step.response-step { --tone: var(--response); }
+.step.response-step.tone-ok { --tone: var(--response-ok); }
+.step.response-step.tone-error { --tone: var(--response-error); }
+.step.response-step.current { background: var(--tone); }
+.step.response-step.current b { color: var(--tone); }
 .step-line { width: 44px; height: 2px; background: var(--line); }
 
 .step-card { max-width: 970px; }
