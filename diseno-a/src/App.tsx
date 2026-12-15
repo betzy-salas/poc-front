@@ -3,7 +3,7 @@ import { ResponseView, responseTone } from '@shared/ResponseView'
 import { Shell } from '@shared/Shell'
 import { useFlows } from '@shared/useFlows'
 
-/** Diseño A: petición y respuesta lado a lado. */
+/** Petición y respuesta lado a lado. */
 export default function App() {
   const { flow, state, activeId, setActiveId, setRequest, send } = useFlows()
   const tone = responseTone(state.response, state.sending)

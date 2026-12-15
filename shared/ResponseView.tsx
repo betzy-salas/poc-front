@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { ResponseState } from './types'
 
 export type ResponseTone = 'idle' | 'ok' | 'error'
@@ -16,18 +15,15 @@ const formatSize = (bytes: number) =>
 type Props = {
   response: ResponseState | null
   sending: boolean
-  /** Acciones bajo la respuesta (p. ej. «Volver a la petición» en el diseño B). */
-  footer?: ReactNode
 }
 
-export function ResponseView({ response, sending, footer }: Props) {
+export function ResponseView({ response, sending }: Props) {
   if (sending) {
     return (
       <div className="response">
         <div className="empty">
           <strong>Enviando petición…</strong>
         </div>
-        {footer}
       </div>
     )
   }
@@ -39,7 +35,6 @@ export function ResponseView({ response, sending, footer }: Props) {
           <strong>Aún no has enviado la petición</strong>
           <span>Al presionar Enviar, aquí verás el estado, el tiempo y el body de la respuesta.</span>
         </div>
-        {footer}
       </div>
     )
   }
@@ -54,7 +49,6 @@ export function ResponseView({ response, sending, footer }: Props) {
           <strong>La petición falló</strong>
           <span>{response.message}</span>
         </div>
-        {footer}
       </div>
     )
   }
@@ -76,7 +70,6 @@ export function ResponseView({ response, sending, footer }: Props) {
       </div>
       <h3>Body</h3>
       <pre className={`mono code tone-${tone}`}>{response.body || '(sin contenido)'}</pre>
-      {footer}
     </div>
   )
 }
