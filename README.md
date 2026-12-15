@@ -97,7 +97,7 @@ Un cambio en `shared/` se refleja en los dos diseños.
 ## Proxy para evitar CORS
 
 Con `npm run dev`, las peticiones no salen directo del navegador al servicio: pasan por un
-proxy incluido en el servidor de Vite (`dev-proxy.ts`), que las reenvía desde Node. Así el
+proxy incluido en el servidor de Vite (`dev-proxy.mts`), que las reenvía desde Node. Así el
 servicio no necesita tener CORS habilitado, y en el campo URL se escribe la dirección real
 del servicio, sin cambios.
 

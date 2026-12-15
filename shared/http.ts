@@ -47,7 +47,7 @@ export async function sendRequest(req: RequestState, flowName: string): Promise<
     return { kind: 'error', message: 'La URL debe empezar con http:// o https://' }
   }
 
-  // En desarrollo la llamada pasa por el proxy de Vite (ver dev-proxy.ts) para evitar CORS.
+  // En desarrollo la llamada pasa por el proxy de Vite (ver dev-proxy.mts) para evitar CORS.
   const viaProxy = import.meta.env.DEV
   if (viaProxy) headers.set('x-poc-proxy', '1')
   const endpoint = viaProxy ? `/__proxy?url=${encodeURIComponent(target)}` : target
