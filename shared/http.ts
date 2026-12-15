@@ -30,13 +30,16 @@ async function sampleResponse(flowName: string): Promise<ResponseState> {
   }
 }
 
+// Backend Quarkus (DemoResource) que valida TLS con su propio truststore.
+const BACKEND_URL = 'http://localhost:8080/demo/execute'
+
 export async function sendRequest(req: RequestState, flowName: string): Promise<ResponseState> {
   if (isPlaceholderUrl(req.url)) return sampleResponse(flowName)
 
-  const headers = new Headers()
+  const headersObj: Record<string, string> = {}
   try {
     for (const h of req.headers) {
-      if (h.key.trim()) headers.append(h.key.trim(), h.value)
+      if (h.key.trim()) headersObj[h.key.trim()] = h.value
     }
   } catch {
     return { kind: 'error', message: 'Hay un header con nombre o valor inválido.' }
@@ -47,36 +50,31 @@ export async function sendRequest(req: RequestState, flowName: string): Promise<
     return { kind: 'error', message: 'La URL debe empezar con http:// o https://' }
   }
 
-  // En desarrollo la llamada pasa por el proxy de Vite (ver dev-proxy.mts) para evitar CORS.
-  const viaProxy = import.meta.env.DEV
-  if (viaProxy) headers.set('x-poc-proxy', '1')
-  const endpoint = viaProxy ? `/__proxy?url=${encodeURIComponent(target)}` : target
-
   const hasBody = !['GET', 'HEAD'].includes(req.method) && req.body.trim() !== ''
   const started = performance.now()
   try {
-    const res = await fetch(endpoint, {
-      method: req.method,
-      headers,
-      body: hasBody ? req.body : undefined,
+    const res = await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        method: req.method,
+        url: target,
+        headers: headersObj,
+        body: hasBody ? req.body : '',
+      }),
     })
     const text = await res.text()
-    if (res.headers.has('x-proxy-error')) {
-      let message = text
-      try {
-        message = JSON.parse(text).error
-      } catch {
-        /* se muestra el texto tal cual */
-      }
-      return { kind: 'error', message }
+    if (!res.ok) {
+      return { kind: 'error', message: `Backend HTTP ${res.status}: ${text}` }
     }
+    const data = JSON.parse(text)
     return {
       kind: 'ok',
-      status: res.status,
-      statusText: res.statusText,
-      timeMs: Math.round(performance.now() - started),
-      sizeBytes: byteLength(text),
-      body: prettyIfJson(text),
+      status: data.status,
+      statusText: '',
+      timeMs: Math.round(data.durationMs ?? performance.now() - started),
+      sizeBytes: byteLength(data.body ?? ''),
+      body: prettyIfJson(data.body ?? ''),
       sample: false,
     }
   } catch (err) {

@@ -26,3 +26,9 @@ npm-debug.log*
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+#backend
+backend/target/
+backend/src/main/resources/cert/*.crt
+backend/src/main/resources/cert/*.cer
+backend/src/main/resources/cert/*.pem
