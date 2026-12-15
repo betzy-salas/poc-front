@@ -1,11 +1,17 @@
 {
   "name": "poc-front",
   "private": true,
-  "workspaces": ["diseno-a", "diseno-b"],
+  "workspaces": [
+    "diseno-a",
+    "diseno-b"
+  ],
   "scripts": {
     "dev:a": "npm run dev -w diseno-a",
     "dev:b": "npm run dev -w diseno-b",
-    "dev": "npm run dev:a & npm run dev:b & wait",
+    "dev": "concurrently -k -n A,B -c magenta,cyan \"npm:dev:a\" \"npm:dev:b\"",
     "build": "npm run build -w diseno-a && npm run build -w diseno-b"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }
