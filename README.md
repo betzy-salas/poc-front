@@ -12,16 +12,36 @@ Stack: React + Vite + TypeScript.
 
 ## Requisitos
 
-- Node.js 20 o superior
-- npm
+- Node.js 20 o superior (incluye npm)
+- Git
 
-## Instalación
+Los comandos son los mismos en macOS, Linux y Windows.
 
-Desde la raíz del repositorio (una sola vez; instala las dependencias de ambos proyectos):
+## Primera vez en una máquina
 
 ```bash
+git clone https://github.com/betzy-salas/poc-front.git
+cd poc-front
 npm install
+npm run dev
 ```
+
+`npm install` se ejecuta una sola vez desde la raíz e instala las dependencias de ambos
+proyectos. Con `npm run dev` quedan arriba los dos:
+
+- Diseño A: http://localhost:5180
+- Diseño B: http://localhost:5181
+
+## Actualizar una máquina que ya tiene el repo
+
+```bash
+git pull
+npm install
+npm run dev
+```
+
+Repite `npm install` después de cada `git pull`: si cambiaron las dependencias, sin ese
+paso `npm run dev` puede fallar (por ejemplo, con `concurrently` no se reconoce como comando).
 
 ## Levantar los proyectos
 
@@ -33,11 +53,19 @@ npm run dev:a    # solo el diseño A (puerto 5180)
 npm run dev:b    # solo el diseño B (puerto 5181)
 ```
 
+Con `npm run dev` la salida de cada servidor aparece con el prefijo `[A]` o `[B]`.
 Para detenerlos: `Ctrl+C`.
 
-Los puertos son fijos: si alguno está ocupado, el servidor no arranca y muestra
-`Port 51xx is already in use`. Para cambiarlo, edita `port` en `diseno-a/vite.config.ts`
-o `diseno-b/vite.config.ts`.
+## Si algo no levanta
+
+- **Solo abre uno de los dos puertos**: actualiza el repo (`git pull` y `npm install`).
+  Las versiones anteriores de `npm run dev` solo arrancaban el diseño A en Windows.
+  Como alternativa, abre dos terminales y ejecuta `npm run dev:a` en una y
+  `npm run dev:b` en la otra.
+- **`Port 51xx is already in use`**: los puertos son fijos y otro programa (o una ejecución
+  anterior) ya ocupa ese. Ciérralo, o cambia `port` en `diseno-a/vite.config.ts` o
+  `diseno-b/vite.config.ts`.
+- **La página no carga**: usa `http://localhost:...`, no `http://127.0.0.1:...`.
 
 ## Compilar
 
