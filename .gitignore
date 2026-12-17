@@ -32,3 +32,4 @@ backend/target/
 backend/src/main/resources/cert/*.crt
 backend/src/main/resources/cert/*.cer
 backend/src/main/resources/cert/*.pem
+backend/historial/

@@ -5,9 +5,9 @@ export const URL_PLACEHOLDER = 'https://[HOST]/[RUTA-DEL-SERVICIO]'
 /** La URL todavía tiene marcadores tipo [HOST]: no hay servicio real al que llamar. */
 const isPlaceholderUrl = (url: string) => url.trim() === '' || /\[[^\]]*\]/.test(url)
 
-const byteLength = (text: string) => new TextEncoder().encode(text).length
+export const byteLength = (text: string) => new TextEncoder().encode(text).length
 
-const prettyIfJson = (text: string) => {
+export const prettyIfJson = (text: string) => {
   try {
     return JSON.stringify(JSON.parse(text), null, 2)
   } catch {
@@ -30,10 +30,14 @@ async function sampleResponse(flowName: string): Promise<ResponseState> {
   }
 }
 
-// Backend Quarkus (DemoResource) que valida TLS con su propio truststore.
-const BACKEND_URL = 'http://localhost:8080/demo/execute'
+/** Backend Quarkus: reenvía las peticiones (DemoResource) y guarda el historial (HistoryResource). */
+export const BACKEND_BASE = 'http://localhost:8080/demo'
 
-export async function sendRequest(req: RequestState, flowName: string): Promise<ResponseState> {
+// DemoResource valida TLS con su propio truststore.
+const BACKEND_URL = `${BACKEND_BASE}/execute`
+
+/** `user` es quien ejecuta la petición; el backend lo registra en el historial junto al flujo. */
+export async function sendRequest(req: RequestState, flowName: string, user: string): Promise<ResponseState> {
   if (isPlaceholderUrl(req.url)) return sampleResponse(flowName)
 
   const headersObj: Record<string, string> = {}
@@ -61,6 +65,8 @@ export async function sendRequest(req: RequestState, flowName: string): Promise<
         url: target,
         headers: headersObj,
         body: hasBody ? req.body : '',
+        flow: flowName,
+        user,
       }),
     })
     const text = await res.text()

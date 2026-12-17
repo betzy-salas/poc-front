@@ -20,8 +20,11 @@ const initialFlowState = (): FlowState => ({
   sending: false,
 })
 
-/** Cada flujo del menú conserva su propia petición y su última respuesta. */
-export function useFlows() {
+/**
+ * Cada flujo del menú conserva su propia petición y su última respuesta.
+ * `user` es quien usa la aplicación; viaja con cada envío para el historial.
+ */
+export function useFlows(user: string) {
   const [activeId, setActiveId] = useState(FLOWS[0].id)
   const [states, setStates] = useState<Record<string, FlowState>>(() =>
     Object.fromEntries(FLOWS.map((f) => [f.id, initialFlowState()])),
@@ -40,7 +43,7 @@ export function useFlows() {
   const send = async () => {
     const { id, name } = flow
     patch(id, { sending: true })
-    const response = await sendRequest(state.request, name)
+    const response = await sendRequest(state.request, name, user.trim())
     patch(id, { response, sending: false })
   }
 

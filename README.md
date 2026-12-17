@@ -2,7 +2,8 @@
 
 Front para armar y enviar peticiones a los flujos del core de cuentas
 (Apertura, Transferencia, Cargo, Abono, Consulta de Saldos y Consulta de Movimientos).
-La petición y la respuesta se muestran lado a lado.
+La petición y la respuesta se muestran lado a lado, y cada petición enviada queda en un
+historial que se puede consultar desde el menú.
 
 Stack: React + Vite + TypeScript, con un backend Quarkus que reenvía las peticiones.
 
@@ -67,8 +68,8 @@ npm run build    # verifica tipos y genera diseno-a/dist
 ```
 diseno-a/     La aplicación: disposición de la pantalla (src/App.tsx, src/app.css)
 shared/       Encabezado y menú, formulario de petición, vista de respuesta,
-              envío HTTP y estilos base
-backend/      Backend Quarkus que reenvía las peticiones y valida TLS
+              envío HTTP, consulta del historial y estilos base
+backend/      Backend Quarkus que reenvía las peticiones, valida TLS y guarda el historial
 prototipo/    Imágenes de los prototipos de referencia
 ```
 
@@ -82,6 +83,30 @@ prototipo/    Imágenes de los prototipos de referencia
   esté abierta (no se guarda al recargar).
 - El título «Respuesta» y el recuadro del body cambian de color según el resultado:
   verde con 2xx, y magenta con fondo rosado con 4xx, 5xx o si no hay conexión.
+
+## Historial
+
+Cada petición que pasa por el backend se guarda en archivos, haya respondido el servicio o
+no (sin conexión, host no permitido, etc.). Las respuestas simuladas no se guardan.
+
+```
+backend/historial/
+  encabezado.jsonl      Una línea JSON por petición: id (UUID), fecha, hora, flujo,
+                        usuario, resultado, método y URL. De aquí sale el listado.
+  detalle/<UUID>.json   Petición y respuesta completas de esa petición.
+```
+
+- La opción **Historial** del menú muestra el listado, de la más reciente a la más antigua.
+  **Ver detalle** abre la petición y la respuesta completas de esa fila.
+- «Quién ejecutó» sale del campo **Usuario** del encabezado de la pantalla. El navegador lo
+  recuerda; si está vacío, la petición se registra como «Sin identificar».
+- **Borrar historial** elimina el archivo de encabezado y todos los detalles.
+- La carpeta no se sube al repositorio: los detalles incluyen los headers tal cual se
+  enviaron, también `Authorization`.
+- La carpeta se crea donde se levanta el backend. Para usar otra ubicación, define
+  `demo.history-dir` en `backend/src/main/resources/application.properties`.
+- Endpoints: `GET /demo/history` (listado), `GET /demo/history/{id}` (detalle) y
+  `DELETE /demo/history` (borrar todo).
 
 ## Backend
 

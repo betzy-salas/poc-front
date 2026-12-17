@@ -66,6 +66,9 @@ public class DemoResource {
   @Inject
   SslHttpClientFactory sslHttpClientFactory;
 
+  @Inject
+  HistoryStore historyStore;
+
   private HttpClient client;
 
   @PostConstruct
@@ -80,7 +83,10 @@ public class DemoResource {
           String method,
           String url,
           Map<String, String> headers,
-          String body
+          String body,
+          // Datos para el historial: flujo del menú y quién ejecuta.
+          String flow,
+          String user
   ) {
   }
 
@@ -101,6 +107,65 @@ public class DemoResource {
   @POST
   @Path("/execute")
   public DemoResponse execute(DemoRequest input) throws Exception {
+
+    try {
+
+      DemoResponse response = forward(input);
+
+      saveHistory(input, response, null);
+
+      return response;
+
+    } catch (WebApplicationException e) {
+
+      saveHistory(input, null, e.getMessage());
+
+      throw e;
+    }
+  }
+
+  /** Registra la petición en el historial; un fallo al guardar no afecta la respuesta. */
+  private void saveHistory(
+          DemoRequest input,
+          DemoResponse response,
+          String error
+  ) {
+
+    if (input == null) {
+      return;
+    }
+
+    try {
+
+      historyStore.save(
+              input.flow() == null ? "" : input.flow(),
+              input.user() == null ? "" : input.user(),
+              new HistoryStore.RequestDetail(
+                      input.method(),
+                      input.url(),
+                      input.headers() == null
+                              ? Map.of()
+                              : input.headers(),
+                      input.body() == null ? "" : input.body()
+              ),
+              response == null
+                      ? null
+                      : new HistoryStore.ResponseDetail(
+                              response.status(),
+                              response.durationMs(),
+                              response.body(),
+                              response.headers()
+                      ),
+              error
+      );
+
+    } catch (Exception e) {
+
+      LOG.error("No se pudo guardar la petición en el historial", e);
+    }
+  }
+
+  private DemoResponse forward(DemoRequest input) throws Exception {
 
     // 1. Validar request
 

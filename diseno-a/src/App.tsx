@@ -1,17 +1,44 @@
+import { useState } from 'react'
+import { useUser } from '@shared/history'
 import { RequestForm } from '@shared/RequestForm'
 import { ResponseView, responseTone } from '@shared/ResponseView'
-import { Shell } from '@shared/Shell'
+import { HISTORY_ID, Shell } from '@shared/Shell'
 import { useFlows } from '@shared/useFlows'
+import { HistoryView } from './HistoryView'
 
-/** Petición y respuesta lado a lado. */
+/** Petición y respuesta lado a lado, más el historial de peticiones enviadas. */
 export default function App() {
-  const { flow, state, activeId, setActiveId, setRequest, send } = useFlows()
+  const [user, setUser] = useUser()
+  const [showHistory, setShowHistory] = useState(false)
+  const { flow, state, activeId, setActiveId, setRequest, send } = useFlows(user)
   const tone = responseTone(state.response, state.sending)
+
+  const select = (id: string) => {
+    setShowHistory(id === HISTORY_ID)
+    if (id !== HISTORY_ID) setActiveId(id)
+  }
+
+  if (showHistory) {
+    return (
+      <Shell
+        activeId={HISTORY_ID}
+        onSelect={select}
+        user={user}
+        onUserChange={setUser}
+        title="Historial"
+        subtitle="Peticiones enviadas a los servicios, con su fecha, hora, usuario y resultado."
+      >
+        <HistoryView />
+      </Shell>
+    )
+  }
 
   return (
     <Shell
       activeId={activeId}
-      onSelect={setActiveId}
+      onSelect={select}
+      user={user}
+      onUserChange={setUser}
       title={flow.name}
       subtitle="Arma la petición de este flujo: método, URL, headers y body."
     >
