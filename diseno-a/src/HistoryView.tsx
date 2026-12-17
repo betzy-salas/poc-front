@@ -227,7 +227,6 @@ function HistoryDetailView({ id, onBack }: { id: string; onBack: () => void }) {
   }
 
   const { peticion } = detail
-  const headers = Object.entries(peticion.headers ?? {})
   const response = detailResponse(detail)
   const tone = responseTone(response, false)
 
@@ -265,21 +264,10 @@ function HistoryDetailView({ id, onBack }: { id: string; onBack: () => void }) {
               <code className="mono">{peticion.url}</code>
             </div>
 
-            <div className="section-head">
+            <div className="body-field">
               <h3>Headers</h3>
+              <pre className="mono code compact">{JSON.stringify(peticion.headers ?? {}, null, 2)}</pre>
             </div>
-            {headers.length === 0 ? (
-              <p className="muted">Sin headers.</p>
-            ) : (
-              <dl className="readonly-headers mono">
-                {headers.map(([key, value]) => (
-                  <div key={key}>
-                    <dt>{key}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
 
             <div className="body-field">
               <h3>Body</h3>

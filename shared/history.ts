@@ -64,7 +64,6 @@ export function detailResponse(detail: HistoryDetail): ResponseState {
     timeMs: detail.respuesta.duracionMs,
     sizeBytes: byteLength(body),
     body: prettyIfJson(body),
-    sample: false,
   }
 }
 

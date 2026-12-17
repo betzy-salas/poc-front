@@ -1,5 +1,5 @@
+import { parseHeaders, prettyIfJson } from './http'
 import type { RequestState } from './types'
-import { newHeaderId } from './useFlows'
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
 
@@ -13,8 +13,13 @@ type Props = {
 export function RequestForm({ request, sending, onChange, onSend }: Props) {
   const set = (changes: Partial<RequestState>) => onChange({ ...request, ...changes })
 
-  const setHeader = (id: number, changes: { key?: string; value?: string }) =>
-    set({ headers: request.headers.map((h) => (h.id === id ? { ...h, ...changes } : h)) })
+  const headers = parseHeaders(request.headers)
+
+  /** Ordena el JSON del campo con sangría. Si el texto no es JSON válido, lo deja como está. */
+  const format = (field: 'headers' | 'body') => {
+    const pretty = prettyIfJson(request[field])
+    if (pretty !== request[field]) set({ [field]: pretty })
+  }
 
   return (
     <form
@@ -48,60 +53,45 @@ export function RequestForm({ request, sending, onChange, onSend }: Props) {
         </button>
       </div>
 
-      <div className="section-head">
-        <h3>Headers</h3>
-        <button
-          type="button"
-          className="btn outline"
-          onClick={() => set({ headers: [...request.headers, { id: newHeaderId(), key: '', value: '' }] })}
-        >
-          + Agregar header
-        </button>
+      <div className="field">
+        <div className="section-head">
+          <h3 id="headers-title">Headers</h3>
+          <button type="button" className="btn outline small" onClick={() => format('headers')}>
+            Formatear
+          </button>
+        </div>
+        <textarea
+          className="mono code headers-code"
+          spellCheck={false}
+          aria-labelledby="headers-title"
+          aria-invalid={!headers.ok}
+          aria-describedby="headers-hint"
+          placeholder={'{\n  "Content-Type": "application/json"\n}'}
+          value={request.headers}
+          onChange={(e) => set({ headers: e.target.value })}
+          onBlur={() => format('headers')}
+        />
+        <span id="headers-hint" className={`hint${headers.ok ? '' : ' bad'}`}>
+          {headers.ok ? 'Objeto JSON con el nombre de cada header y su valor.' : headers.message}
+        </span>
       </div>
 
-      <div className="headers">
-        {request.headers.map((h) => (
-          <div className="header-row" key={h.id}>
-            <input
-              className="mono"
-              type="text"
-              aria-label="Nombre del header"
-              placeholder="Nombre"
-              spellCheck={false}
-              value={h.key}
-              onChange={(e) => setHeader(h.id, { key: e.target.value })}
-            />
-            <input
-              className="mono"
-              type="text"
-              aria-label="Valor del header"
-              placeholder="Valor"
-              spellCheck={false}
-              value={h.value}
-              onChange={(e) => setHeader(h.id, { value: e.target.value })}
-            />
-            <button
-              type="button"
-              className="btn remove"
-              aria-label={`Quitar header ${h.key}`}
-              onClick={() => set({ headers: request.headers.filter((x) => x.id !== h.id) })}
-            >
-              ✕
-            </button>
-          </div>
-        ))}
-        {request.headers.length === 0 && <p className="muted">Sin headers.</p>}
-      </div>
-
-      <label className="field body-field">
-        <h3>Body</h3>
+      <div className="field">
+        <div className="section-head">
+          <h3 id="body-title">Body</h3>
+          <button type="button" className="btn outline small" onClick={() => format('body')}>
+            Formatear
+          </button>
+        </div>
         <textarea
           className="mono code"
           spellCheck={false}
+          aria-labelledby="body-title"
           value={request.body}
           onChange={(e) => set({ body: e.target.value })}
+          onBlur={() => format('body')}
         />
-      </label>
+      </div>
     </form>
   )
 }

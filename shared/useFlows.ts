@@ -3,17 +3,11 @@ import { FLOWS, type Flow } from './flows'
 import { sendRequest, URL_PLACEHOLDER } from './http'
 import type { FlowState, RequestState } from './types'
 
-let nextId = 1
-export const newHeaderId = () => nextId++
-
 const initialFlowState = (): FlowState => ({
   request: {
     method: 'POST',
     url: URL_PLACEHOLDER,
-    headers: [
-      { id: newHeaderId(), key: 'Content-Type', value: 'application/json' },
-      { id: newHeaderId(), key: 'Authorization', value: 'Bearer [TOKEN]' },
-    ],
+    headers: '{\n\n}',
     body: '{\n\n}',
   },
   response: null,

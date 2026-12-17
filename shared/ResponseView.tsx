@@ -66,7 +66,6 @@ export function ResponseView({ response, sending }: Props) {
         <span>
           Tamaño: <b>{formatSize(response.sizeBytes)}</b>
         </span>
-        {response.sample && <span className="badge sample">Datos de ejemplo</span>}
       </div>
       <h3>Body</h3>
       <pre className={`mono code tone-${tone}`}>{response.body || '(sin contenido)'}</pre>

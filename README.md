@@ -75,10 +75,13 @@ prototipo/    Imágenes de los prototipos de referencia
 
 ## Cómo funciona «Enviar»
 
-- Mientras la URL tenga marcadores como `[HOST]`, se devuelve una respuesta simulada,
-  marcada con la etiqueta «Datos de ejemplo».
+- Si la URL está vacía o todavía tiene marcadores como `[HOST]`, la petición no se envía y
+  el panel de respuesta indica qué falta.
 - Con una URL real, la petición se envía al backend (`backend/`), que la reenvía con el
   método, headers y body indicados.
+- Los headers se escriben en un solo campo, como un objeto JSON
+  (`{ "Content-Type": "application/json", "request-id": "123" }`). Si el JSON no es válido,
+  el campo lo indica y la petición no se envía.
 - Cada flujo del menú conserva su propia petición y su última respuesta mientras la página
   esté abierta (no se guarda al recargar).
 - El título «Respuesta» y el recuadro del body cambian de color según el resultado:
@@ -87,7 +90,7 @@ prototipo/    Imágenes de los prototipos de referencia
 ## Historial
 
 Cada petición que pasa por el backend se guarda en archivos, haya respondido el servicio o
-no (sin conexión, host no permitido, etc.). Las respuestas simuladas no se guardan.
+no (sin conexión, host no permitido, etc.).
 
 ```
 backend/historial/
